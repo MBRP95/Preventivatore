@@ -68,6 +68,12 @@ Present in the repository:
 - A Cloudflare Worker (`worker/`) and Wrangler configuration.
 - GitHub Pages for the public entry page.
 
+## Screenshots
+
+Public entry page, captured from GitHub Pages. No customer quotation is shown.
+
+![Preventivatore Energia public entry: Cliente and Shop Assistant](docs/screenshots/live-home.webp)
+
 ## Demonstration
 
 Live entry page: <https://mbrp95.github.io/Preventivatore/>
