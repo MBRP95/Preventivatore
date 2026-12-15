@@ -1,99 +1,108 @@
 # Preventivatore Energia
 
-A quotation tool for electricity and gas. It collects what the customer uses and pays today, compares the configured offers and promotions, and produces a PDF the store can hand over.
+A quotation application for electricity and gas offers, designed to support both customers and shop assistants throughout the quotation process.
+
+**Live application:** https://mbrp95.github.io/Preventivatore/
 
 The interface is in Italian.
 
-**Live page:** https://mbrp95.github.io/Preventivatore/
+## The Problem
 
-Portfolio: https://mbrp95.github.io/
+Preparing an energy quotation involves more than comparing prices.
 
-## Problem
+The shop assistant needs to collect the customer's current consumption and expenditure, identify which services are relevant (electricity, gas or both), select the applicable offers and promotions, and present the result in a clear document.
 
-An energy offer is not a single price. The person in the store has to start from the customer’s consumption and current spend, decide whether electricity, gas or both belong in the quote, apply the promotion that is actually on the list, and leave with a document. Doing that from memory or from a generic spreadsheet hides the commercial rule inside the calculation.
+Managing these steps manually can make the process slower and increase the risk of inconsistencies, especially when price lists and commercial promotions change.
 
-## Solution
+Customers also need a way to understand the available offers and estimate potential savings without going through the entire consultation process.
 
-The same application has two doors.
+## The Solution
 
-- **Cliente** — the customer estimates a saving and looks at the electricity and gas offers that fit.
-- **Shop Assistant** — the store builds the quotation, keeps it in a folder on the computer, and exports a PDF.
+Preventivatore Energia brings these activities together in a single application, with two distinct user experiences.
 
-The commercial requirement and the screen follow each other: customer identity, store identity, which services are in scope, then the numbers, then the file. Price lists are maintained separately from the individual quote, so a promotion change is a list change rather than an edit inside an old PDF.
+- **Customer:** allows users to explore electricity and gas offers, compare available options and estimate potential savings.
+- **Shop Assistant:** provides a guided workflow to collect customer information, enter current consumption and expenditure, configure the quotation and generate a PDF document.
 
-## Main features
+The application separates price-list management from individual quotations. This makes it possible to update commercial offers and promotions without modifying previously created quotations.
 
-Verified from the public pages and source:
+## Main Features
 
-- Choice between customer and shop assistant on the entry page.
-- Customer and consultant details, then electricity, gas, or both.
-- Offer comparison. The interface includes Fix, Flex and Flat variants, and can place Flat and Fix/Flex in the same PDF.
-- Preview before saving.
-- Local archive of quotations in a folder chosen on the computer.
-- PDF generation. A PDF library is bundled in the page.
-- A price-list editor (`modifica_listini.html`) for the lists the quotations use.
-- Sign-in for the shop assistant and an admin when the page is opened from GitHub Pages.
+- **Two User Experiences:** separate entry points for customers and shop assistants.
+- **Customer Data Collection:** records customer, store and consultant information.
+- **Consumption Analysis:** supports electricity, gas or combined quotations, using current consumption and expenditure.
+- **Offer Comparison:** compares configured tariff options, including Fix, Flex and Flat.
+- **Promotion Management:** applies the promotions configured in the price lists.
+- **Quotation Preview:** allows the shop assistant to review the result before saving or exporting it.
+- **PDF Generation:** creates a document that can be presented to the customer.
+- **Local Archive:** stores quotations and customer records in a folder selected on the computer.
+- **Price List Editor:** maintains commercial price lists separately from individual quotations.
+- **Authentication:** provides separate access for shop assistants and administrators in the online version.
 
-The exact tariff formula is configuration in the price lists. This README does not restate a rate that was not verified as a fixed rule.
+## How It Works
 
-## How it is used
+The application follows a guided process:
 
-1. The visitor chooses Cliente or Shop Assistant.
-2. The shop assistant signs in. On GitHub Pages the sign-in path uses Firebase Authentication. A local password path also exists for offline use. Passwords are not stored in the page.
-3. The assistant selects a folder on the computer. Quotations and customer records for that archive stay in that folder. The worker comment in `worker/index.js` states that quotations are not stored in the session store.
-4. The form records the customer, the store and the consultant, then electricity and/or gas consumption and current spend.
-5. The page previews the quotation, can save it, and can build the PDF.
-6. Publishing a price list is a separate admin action. The Cloudflare Worker is written to commit that list through the GitHub contents API. The required tokens are runtime secrets, not files in this repository.
+1. The user selects the Customer or Shop Assistant area.
+2. The shop assistant authenticates using the appropriate account.
+3. The application records customer, store and consultant information.
+4. The assistant selects electricity, gas or both and enters the relevant consumption and current expenditure.
+5. The application compares the configured offers and promotions.
+6. The quotation can be previewed, saved locally and exported as a PDF.
+
+Price-list publication is handled separately through an administrative workflow.
+
+## Architecture
+
+The application combines browser-based functionality with cloud services for authentication and protected administrative operations.
 
 ```text
 Browser
-  ├─ Entry: Cliente or Shop Assistant
-  ├─ Quotation form, preview, PDF
-  ├─ Local folder (offline archive)
-  ├─ Firebase Authentication and Firestore (online sign-in and profiles)
+  ├─ Customer interface
+  ├─ Shop Assistant interface
+  ├─ Quotation form and preview
+  ├─ PDF generation
+  ├─ Local quotation archive
+  ├─ Firebase Authentication and Firestore
   └─ Cloudflare Worker
-        ├─ session checks for the protected actions
-        └─ price-list publish to this repository
+        ├─ Protected session checks
+        └─ Price-list publication through GitHub API
 ```
 
-`wrangler.jsonc` names the worker `preventivatore` and binds a KV namespace called `SESSIONS`. `.dev.vars.example` lists the secret names and leaves the values empty: `SELLER_PASSWORD`, `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `OFFLINE_SIGNING_JWK`.
+The local archive and online authentication are separate mechanisms. Quotations are stored in the folder selected by the user, rather than in the Worker session store.
 
 ## Technologies
 
-Present in the repository:
+- HTML, CSS and JavaScript
+- Firebase Authentication
+- Cloud Firestore
+- Cloudflare Workers
+- Cloudflare KV
+- GitHub Contents API
+- GitHub Pages
+- PDF generation library
 
-- HTML, CSS and JavaScript.
-- A bundled PDF library for the quotation document.
-- Firebase Authentication and Firestore (`firebase-config.js`, `firestore.rules`).
-- A Cloudflare Worker (`worker/`) and Wrangler configuration.
-- GitHub Pages for the public entry page.
+## Screenshot
 
-## Screenshots
+Public application entry page:
 
-Public entry page, captured from GitHub Pages. No customer quotation is shown.
+![Preventivatore Energia public entry page](docs/screenshots/live-home.webp)
 
-![Preventivatore Energia public entry: Cliente and Shop Assistant](docs/screenshots/live-home.webp)
+The screenshot shows the two available user experiences without exposing customer information.
 
-## Demonstration
+## Demonstration and Limitations
 
-Live entry page: <https://mbrp95.github.io/Preventivatore/>
+The public entry page is available at:
 
-The public entry page loads. The signed-in quotation flow was not re-tested while writing this file, because that requires store credentials. The public `/api/public-index` path currently returns HTTP 404; this README does not claim that every API on the live page works.
+https://mbrp95.github.io/Preventivatore/
 
-The files in `assets/layout-refresh/` are layout graphics, not screenshots of a completed quote. No quotation screenshot is added here, because a real quote would contain customer data.
+The application can also be served locally. The shop-assistant and administrator credentials, together with the signing key, must be configured through the environment variables documented in `.dev.vars.example`.
 
-Locally, serve the folder and open `index.html`. Shop-assistant and admin passwords, and the signing key, come from the environment described in `.dev.vars.example`. Do not put real values in the repository.
+Commercial calculations depend on the configured price lists. Before using a quotation with a real customer, the applicable commercial conditions must always be checked.
 
-```bash
-python3 -m http.server 8766 --bind 127.0.0.1
-```
+## Project Contribution
 
-## Limitations
+My contribution focused on the commercial workflow and the requirements behind the application.
 
-- The customer-facing saving text is only as good as the price list loaded for that period. The tool tells the operator to check commercial conditions before handing over a real quotation.
-- Online sign-in and the worker are separate from the local folder. A store that cannot reach Google or Cloudflare cannot use those online steps; the local HTML path is the documented fallback.
-- This public repository is the portfolio copy. A separate working copy is private and is not a portfolio project.
+I defined the information needed to prepare a quotation, the distinction between customer and shop assistant activities, the promotion rules and the structure of the final document.
 
-## Role
-
-The work behind this tool is the commercial analysis: which questions the quote must ask, which promotions can be combined, and what the customer must receive on paper. Development was coordinated with AI assistance and checked against that workflow.
+I also designed the application workflow and coordinated AI-assisted development, testing the resulting features against the intended commercial process.
